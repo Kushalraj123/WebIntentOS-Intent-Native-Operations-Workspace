@@ -50,7 +50,7 @@ export const LoginPage: React.FC = () => {
     setSubmitting(true);
     try {
       await login(email, password);
-      navigate('/');
+      navigate('/app');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.');
     } finally {
@@ -65,7 +65,7 @@ export const LoginPage: React.FC = () => {
     setSubmitting(true);
     try {
       await login(personaEmail, 'Demo@2026');
-      navigate('/');
+      navigate('/app');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.');
     } finally {
@@ -133,7 +133,7 @@ export const LoginPage: React.FC = () => {
               <ShieldCheck className="w-5 h-5 text-cyanpulse-400" />
               <h2 className="text-lg font-bold text-white">Authenticate to Workspace</h2>
             </div>
-            <Link to="/welcome" className="text-xs text-slate-400 hover:text-electric-400 flex items-center gap-1">
+            <Link to="/" className="text-xs text-slate-400 hover:text-electric-400 flex items-center gap-1">
               <ArrowLeft className="w-3.5 h-3.5" /> Overview
             </Link>
           </div>

@@ -32,41 +32,35 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
-const RootRoute: React.FC = () => {
-  const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-obsidian-950 text-slate-300 flex items-center justify-center text-sm">
-        Initializing WebIntentOS...
-      </div>
-    );
-  }
-  if (!user) return <LandingPage />;
-  return <Layout />;
-};
-
 export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/welcome" element={<LandingPage />} />
-          <Route path="/" element={<RootRoute />}>
-            <Route index element={<CommandCenterPage />} />
-            <Route path="dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-            <Route path="products" element={<ProtectedRoute><ProductsPage /></ProtectedRoute>} />
-            <Route path="customers" element={<ProtectedRoute><CustomersPage /></ProtectedRoute>} />
-            <Route path="orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
-            <Route path="payments" element={<ProtectedRoute><PaymentsPage /></ProtectedRoute>} />
-            <Route path="inventory" element={<ProtectedRoute><InventoryPage /></ProtectedRoute>} />
-            <Route path="analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
-            <Route path="reports" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
-            <Route path="workflows" element={<ProtectedRoute><WorkflowMonitorPage /></ProtectedRoute>} />
-            <Route path="history" element={<ProtectedRoute><ActionHistoryPage /></ProtectedRoute>} />
-            <Route path="users" element={<ProtectedRoute><UsersPage /></ProtectedRoute>} />
-            <Route path="permissions" element={<ProtectedRoute><PermissionsPage /></ProtectedRoute>} />
-            <Route path="settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            element={
+              <ProtectedRoute>
+                <Layout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/app" element={<CommandCenterPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/payments" element={<PaymentsPage />} />
+            <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/workflows" element={<WorkflowMonitorPage />} />
+            <Route path="/history" element={<ActionHistoryPage />} />
+            <Route path="/users" element={<UsersPage />} />
+            <Route path="/permissions" element={<PermissionsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

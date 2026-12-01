@@ -32,7 +32,7 @@ const NAV_GROUPS = [
   {
     title: 'Intent OS',
     items: [
-      { to: '/', label: 'AI Command', icon: Sparkles },
+      { to: '/app', label: 'AI Command', icon: Sparkles },
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { to: '/workflows', label: 'Workflows', icon: Activity }
     ]
@@ -346,7 +346,7 @@ export const Layout: React.FC = () => {
                       <NavLink
                         key={item.to}
                         to={item.to}
-                        end={item.to === '/'}
+                        end={item.to === '/app'}
                         className={({ isActive }) =>
                           `flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                             isActive

@@ -15,6 +15,7 @@ import {
   Zap
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
+import { useAuth } from '../context/AuthContext';
 
 const CAPABILITIES = [
   {
@@ -83,6 +84,9 @@ const DEMO_SCENARIOS = [
 ];
 
 export const LandingPage: React.FC = () => {
+  const { user } = useAuth();
+  const workspaceTarget = user ? '/app' : '/login';
+
   return (
     <div className="min-h-screen bg-obsidian-950 text-slate-100 relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(59,130,246,0.18),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(34,211,238,0.14),_transparent_50%)] pointer-events-none" />
@@ -112,11 +116,11 @@ export const LandingPage: React.FC = () => {
               Capabilities
             </a>
             <Link
-              to="/login"
+              to={workspaceTarget}
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-electric-600 to-cyanpulse-500 hover:from-electric-500 hover:to-cyanpulse-400 text-white text-xs font-semibold flex items-center gap-1.5 shadow-glow transition-all"
             >
               <Lock className="w-3.5 h-3.5" />
-              Sign In to Workspace
+              {user ? 'Open Workspace' : 'Sign In to Workspace'}
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -148,7 +152,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
-              to="/login"
+              to={workspaceTarget}
               className="px-6 py-3 rounded-xl bg-gradient-to-r from-electric-600 to-cyanpulse-500 hover:from-electric-500 hover:to-cyanpulse-400 text-white font-semibold text-sm flex items-center gap-2 shadow-glow transition-all"
             >
               <Zap className="w-4 h-4" />
@@ -201,10 +205,10 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
             <Link
-              to="/login"
+              to={workspaceTarget}
               className="px-4 py-2 rounded-xl border border-electric-500/40 bg-electric-500/10 text-electric-400 hover:bg-electric-500/20 text-xs font-semibold flex items-center gap-1.5"
             >
-              Sign In to Try Live <ArrowRight className="w-3.5 h-3.5" />
+              {user ? 'Open Workspace' : 'Sign In to Try Live'} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 

@@ -97,7 +97,7 @@ export const DashboardPage: React.FC = () => {
           </p>
         </div>
         <Link
-          to="/"
+          to="/app"
           className="px-3.5 py-2 rounded-xl bg-electric-600 hover:bg-electric-500 text-white text-xs font-semibold flex items-center gap-1.5"
         >
           <Sparkles className="w-3.5 h-3.5" />
