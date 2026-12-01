@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from '../components/BrandLogo';
 
@@ -128,9 +128,14 @@ export const LoginPage: React.FC = () => {
 
         {/* Right Form */}
         <div className="bg-obsidian-950/80 border border-slate-800 rounded-xl p-6 flex flex-col justify-center">
-          <div className="flex items-center gap-2 mb-5">
-            <ShieldCheck className="w-5 h-5 text-cyanpulse-400" />
-            <h2 className="text-lg font-bold text-white">Authenticate to Workspace</h2>
+          <div className="flex items-center justify-between gap-2 mb-5">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-cyanpulse-400" />
+              <h2 className="text-lg font-bold text-white">Authenticate to Workspace</h2>
+            </div>
+            <Link to="/welcome" className="text-xs text-slate-400 hover:text-electric-400 flex items-center gap-1">
+              <ArrowLeft className="w-3.5 h-3.5" /> Overview
+            </Link>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
