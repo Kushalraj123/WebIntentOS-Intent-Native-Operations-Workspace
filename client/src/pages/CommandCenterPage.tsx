@@ -224,10 +224,10 @@ export const CommandCenterPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Hero Command Header */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-white via-slate-50 to-blue-50/40 dark:from-obsidian-900 dark:via-obsidian-900 dark:to-electric-600/10 p-5 lg:p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-white via-slate-50 to-blue-50/40 dark:from-obsidian-900 dark:via-obsidian-900 dark:to-electric-600/10 p-4 sm:p-5 lg:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-electric-500/15 text-electric-600 dark:text-electric-400 border border-electric-500/30">
                 <Sparkles className="w-3 h-3" />
                 AI Command Center
@@ -243,12 +243,12 @@ export const CommandCenterPage: React.FC = () => {
                 <RefreshCw className="w-3 h-3" /> Reset Context
               </button>
             </div>
-            <h1 className="text-xl lg:text-2xl font-bold mt-2 tracking-tight">
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold mt-2 tracking-tight">
               Express a business goal. WebIntentOS compiles the shortest valid workflow.
             </h1>
           </div>
 
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <div className="text-[11px] text-slate-500 dark:text-slate-400">Active Intent Engine</div>
             <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               {runResult?.intentMode === 'llm-structured'
@@ -291,7 +291,7 @@ export const CommandCenterPage: React.FC = () => {
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Official Live Demonstrations (Click to Run)
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2">
             {DEMO_PROMPTS.map((d) => (
               <button
                 key={d.tag}
@@ -300,14 +300,14 @@ export const CommandCenterPage: React.FC = () => {
                   setCommand(d.prompt);
                   executeCommand(d.prompt);
                 }}
-                className="px-3 py-1.5 rounded-lg bg-white dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800 hover:border-electric-500 text-xs font-medium transition-all flex items-center gap-1.5"
+                className="px-3 py-2 sm:py-1.5 rounded-lg bg-white dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800 hover:border-electric-500 text-xs font-medium transition-all flex items-center gap-1.5 text-left"
               >
-                <Zap className="w-3 h-3 text-cyanpulse-400" />
+                <Zap className="w-3 h-3 text-cyanpulse-400 shrink-0" />
                 <span>{d.tag}</span>
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 pt-1">
             <span className="text-[11px] text-slate-500 mr-1">Contextual & Advanced:</span>
             {EXTRA_PROMPTS.map((p) => (
               <button
@@ -317,7 +317,7 @@ export const CommandCenterPage: React.FC = () => {
                   setCommand(p);
                   executeCommand(p);
                 }}
-                className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800/70 hover:bg-electric-500/15 hover:text-electric-400 text-[11px] text-slate-600 dark:text-slate-300 transition-colors"
+                className="px-2.5 py-1.5 sm:py-1 rounded-md bg-slate-100 dark:bg-slate-800/70 hover:bg-electric-500/15 hover:text-electric-400 text-[11px] text-slate-600 dark:text-slate-300 transition-colors text-left"
               >
                 {p}
               </button>
@@ -334,19 +334,19 @@ export const CommandCenterPage: React.FC = () => {
       )}
 
       {/* Visual React Flow Execution Graph */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 p-4 lg:p-5">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 p-3.5 sm:p-4 lg:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-electric-500" />
-            <h2 className="text-sm font-bold">Live Workflow Execution Pipeline (React Flow)</h2>
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <Cpu className="w-4 h-4 text-electric-500 shrink-0" />
+            <h2 className="text-xs sm:text-sm font-bold">Live Workflow Execution Pipeline (React Flow)</h2>
             {runResult && (
-              <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800">
+              <span className="font-mono text-[11px] sm:text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800">
                 {runResult.workflowId} • {runResult.totalDurationMs}ms
               </span>
             )}
           </div>
           {runResult && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {runResult.status === 'VERIFIED' && lastIdempotencyKey && (
                 <button
                   onClick={() => executeCommand(runResult.originalRequest, lastIdempotencyKey)}
@@ -426,7 +426,7 @@ export const CommandCenterPage: React.FC = () => {
       {runResult && (
         <div className="grid lg:grid-cols-12 gap-5">
           {/* Left 5 cols: Intent, Entities, Security */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 min-w-0 space-y-4">
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">1-4. Interpreted Intent & Entities</h3>
@@ -498,7 +498,7 @@ export const CommandCenterPage: React.FC = () => {
           </div>
 
           {/* Right 7 cols: Shortest Workflow Proof + Final Verified Output */}
-          <div className="lg:col-span-7 space-y-4">
+          <div className="lg:col-span-7 min-w-0 space-y-4">
             {/* Shortest Valid Workflow Proof */}
             {selected && (
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900 p-4 space-y-3">
@@ -628,7 +628,7 @@ const FinalResultRenderer: React.FC<{ runResult: WorkflowRunResponse }> = ({ run
     const insights = (data.insights || {}) as Record<string, unknown>;
     return (
       <div className="space-y-3">
-        <div className="grid grid-cols-3 gap-2 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
           <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800">
             <div className="text-slate-400 text-[10px]">Top Revenue</div>
             <div className="font-bold text-electric-400">{String(insights.bestSellerByRevenue || '-')}</div>
@@ -643,7 +643,7 @@ const FinalResultRenderer: React.FC<{ runResult: WorkflowRunResponse }> = ({ run
           </div>
         </div>
         <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-          <table className="w-full text-xs">
+          <table className="w-full min-w-[540px] text-xs">
             <thead className="bg-slate-100 dark:bg-obsidian-950 text-slate-500">
               <tr>
                 <th className="text-left p-2.5">ID</th>

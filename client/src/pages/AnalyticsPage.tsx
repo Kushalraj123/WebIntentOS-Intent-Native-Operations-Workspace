@@ -69,7 +69,7 @@ export const AnalyticsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800">
           <h2 className="text-sm font-bold mb-4">Payment Volume by Method</h2>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -80,10 +80,10 @@ export const AnalyticsPage: React.FC = () => {
                   nameKey="method"
                   cx="50%"
                   cy="45%"
-                  innerRadius={52}
-                  outerRadius={82}
+                  innerRadius={42}
+                  outerRadius={68}
                   paddingAngle={3}
-                  label={({ method, amount }) => `${method}: ₹${Number(amount).toLocaleString('en-IN')}`}
+                  label={({ amount }) => `₹${Number(amount).toLocaleString('en-IN')}`}
                   labelLine={{ stroke: '#64748B' }}
                 >
                   {data.charts.paymentMethods.map((_, idx) => (
@@ -113,12 +113,12 @@ export const AnalyticsPage: React.FC = () => {
         <h2 className="text-sm font-bold mb-3">Top 5 Revenue-Generating Products</h2>
         <div className="space-y-2">
           {data.charts.topProducts.map((p) => (
-            <div key={p.productId} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-obsidian-950 text-xs">
-              <div>
+            <div key={p.productId} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-obsidian-950 text-xs">
+              <div className="min-w-0">
                 <span className="font-mono text-electric-400 mr-2">{p.productId}</span>
                 <span className="font-medium">{p.name}</span>
               </div>
-              <div className="font-mono text-emerald-400">
+              <div className="font-mono text-emerald-400 shrink-0">
                 ₹{p.totalRevenue.toLocaleString('en-IN')} ({p.totalSalesUnits} units)
               </div>
             </div>

@@ -117,10 +117,11 @@ export const LandingPage: React.FC = () => {
             </a>
             <Link
               to={workspaceTarget}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-electric-600 to-cyanpulse-500 hover:from-electric-500 hover:to-cyanpulse-400 text-white text-xs font-semibold flex items-center gap-1.5 shadow-glow transition-all"
+              className="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-electric-600 to-cyanpulse-500 hover:from-electric-500 hover:to-cyanpulse-400 text-white text-xs font-semibold flex items-center gap-1.5 shadow-glow transition-all whitespace-nowrap shrink-0"
             >
               <Lock className="w-3.5 h-3.5" />
-              {user ? 'Open Workspace' : 'Sign In to Workspace'}
+              <span className="sm:hidden">{user ? 'Workspace' : 'Sign In'}</span>
+              <span className="hidden sm:inline">{user ? 'Open Workspace' : 'Sign In to Workspace'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -128,32 +129,32 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* Hero Section */}
-      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-16 space-y-12 sm:space-y-16">
         <motion.section
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center max-w-3xl mx-auto space-y-6"
+          className="text-center max-w-3xl mx-auto space-y-5 sm:space-y-6"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-500/15 border border-electric-500/30 text-electric-400 text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-500/15 border border-electric-500/30 text-electric-400 text-[11px] sm:text-xs font-semibold">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             SpectoV National Hackathon 2026 • SNH-WD-05
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
             Stop navigating websites.
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-electric-400 via-cyanpulse-400 to-emerald-400 mt-1">
               Start achieving goals.
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+          <p className="text-xs sm:text-base text-slate-400 leading-relaxed">
             WebIntentOS converts natural-language business objectives into the <strong className="text-slate-200">shortest valid interaction workflow</strong>, validates RBAC permissions, executes real MongoDB operations, verifies state before-and-after, and visualizes every step in React Flow.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
             <Link
               to={workspaceTarget}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-electric-600 to-cyanpulse-500 hover:from-electric-500 hover:to-cyanpulse-400 text-white font-semibold text-sm flex items-center gap-2 shadow-glow transition-all"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-electric-600 to-cyanpulse-500 hover:from-electric-500 hover:to-cyanpulse-400 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-glow transition-all"
             >
               <Zap className="w-4 h-4" />
               Launch Operations Workspace
@@ -161,7 +162,7 @@ export const LandingPage: React.FC = () => {
             </Link>
             <a
               href="#demos"
-              className="px-5 py-3 rounded-xl border border-slate-700 hover:border-electric-500/60 bg-obsidian-900/80 text-slate-200 text-sm font-semibold transition-all"
+              className="px-5 py-3 rounded-xl border border-slate-700 hover:border-electric-500/60 bg-obsidian-900/80 text-slate-200 text-sm font-semibold text-center transition-all"
             >
               Explore 5 Live Demos
             </a>

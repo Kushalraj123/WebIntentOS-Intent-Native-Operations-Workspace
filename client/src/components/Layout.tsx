@@ -239,7 +239,7 @@ export const Layout: React.FC = () => {
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-3 z-50">
+                <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-3 z-50">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-semibold">System Notifications</span>
                     <button onClick={clearNotifications} className="text-[11px] text-electric-500 hover:underline">
@@ -330,6 +330,90 @@ export const Layout: React.FC = () => {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+
+        {/* Mobile Global Search Strip */}
+        <div className="sm:hidden px-3 pb-2.5">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search Products, Orders, Payments..."
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-100 dark:bg-obsidian-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-electric-500"
+            />
+            {searchResults && (
+              <div className="absolute left-0 right-0 mt-1.5 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2 z-50 max-h-64 overflow-y-auto">
+                {!hasAnySearchResult ? (
+                  <div className="p-2.5 text-xs text-slate-500">No matching records found.</div>
+                ) : (
+                  <div className="space-y-1.5 text-xs">
+                    {searchResults.products.map((p) => (
+                      <button
+                        key={p.productId}
+                        onClick={() => {
+                          setSearchTerm('');
+                          navigate('/products');
+                        }}
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between gap-2"
+                      >
+                        <span className="truncate">
+                          <strong className="font-mono text-electric-500">{p.productId}</strong> {p.name}
+                        </span>
+                        <span className="text-slate-400 shrink-0">₹{p.price.toLocaleString('en-IN')}</span>
+                      </button>
+                    ))}
+                    {searchResults.payments.map((pay) => (
+                      <button
+                        key={pay.paymentId}
+                        onClick={() => {
+                          setSearchTerm('');
+                          navigate('/payments');
+                        }}
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between gap-2"
+                      >
+                        <span className="truncate">
+                          <strong className="font-mono text-cyanpulse-400">{pay.paymentId}</strong> {pay.orderId}
+                        </span>
+                        <span className="text-slate-400 shrink-0">{pay.status}</span>
+                      </button>
+                    ))}
+                    {searchResults.orders.map((o) => (
+                      <button
+                        key={o.orderId}
+                        onClick={() => {
+                          setSearchTerm('');
+                          navigate('/orders');
+                        }}
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between gap-2"
+                      >
+                        <span className="truncate">
+                          <strong className="font-mono text-emerald-400">{o.orderId}</strong> {o.customerName}
+                        </span>
+                        <span className="text-slate-400 shrink-0">{o.status}</span>
+                      </button>
+                    ))}
+                    {searchResults.customers.map((c) => (
+                      <button
+                        key={c.customerId}
+                        onClick={() => {
+                          setSearchTerm('');
+                          navigate('/customers');
+                        }}
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between gap-2"
+                      >
+                        <span className="truncate">
+                          <strong className="font-mono text-violet-400">{c.customerId}</strong> {c.name}
+                        </span>
+                        <span className="text-slate-400 shrink-0 truncate max-w-[120px]">{c.email}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -433,7 +517,7 @@ export const Layout: React.FC = () => {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
+      <main className="flex-1 p-3 sm:p-4 lg:p-6 max-w-[1600px] w-full mx-auto min-w-0 overflow-x-hidden">
         <Outlet />
       </main>
     </div>

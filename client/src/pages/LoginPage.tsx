@@ -79,20 +79,20 @@ export const LoginPage: React.FC = () => {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 w-full max-w-5xl grid lg:grid-cols-2 gap-6 bg-obsidian-900/90 border border-slate-800 rounded-2xl p-6 lg:p-8 shadow-2xl backdrop-blur"
+        className="relative z-10 w-full max-w-5xl grid lg:grid-cols-2 gap-5 sm:gap-6 bg-obsidian-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 lg:p-8 shadow-2xl backdrop-blur"
       >
         {/* Left Hero */}
         <div className="flex flex-col justify-between space-y-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-500/15 border border-electric-500/30 text-electric-400 text-xs font-semibold mb-4">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-500/15 border border-electric-500/30 text-electric-400 text-[11px] sm:text-xs font-semibold mb-4">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
               SpectoV National Hackathon 2026 • WD-05
             </div>
             <div className="flex items-center gap-3.5">
-              <BrandLogo size={48} className="shrink-0 drop-shadow-[0_0_14px_rgba(59,130,246,0.35)]" />
-              <h1 className="text-3xl font-extrabold tracking-tight text-white">
+              <BrandLogo size={44} className="shrink-0 drop-shadow-[0_0_14px_rgba(59,130,246,0.35)]" />
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 WebIntentOS
-                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-electric-400 to-cyanpulse-400 text-lg mt-0.5 font-semibold">
+                <span className="block text-transparent bg-clip-text bg-gradient-to-r from-electric-400 to-cyanpulse-400 text-sm sm:text-lg mt-0.5 font-semibold">
                   Stop navigating websites. Start achieving goals.
                 </span>
               </h1>

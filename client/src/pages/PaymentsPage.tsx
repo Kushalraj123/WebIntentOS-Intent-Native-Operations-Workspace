@@ -80,7 +80,7 @@ export const PaymentsPage: React.FC = () => {
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-obsidian-900">
-        <table className="w-full text-xs">
+        <table className="w-full min-w-[660px] text-xs">
           <thead className="bg-slate-50 dark:bg-obsidian-950 text-slate-500">
             <tr>
               <th className="text-left p-3">Payment ID</th>
