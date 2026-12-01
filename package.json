@@ -1,0 +1,17 @@
+{
+  "name": "webintentos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebIntentOS — Intent-Based Web Navigation & Shortest Valid Workflow Engine",
+  "scripts": {
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test",
+    "test:e2e": "npm --prefix client run test:e2e",
+    "start": "npm --prefix server start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
