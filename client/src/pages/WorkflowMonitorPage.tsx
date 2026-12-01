@@ -68,7 +68,7 @@ export const WorkflowMonitorPage: React.FC = () => {
               {selected.userEmail} ({selected.userRole}) • {selected.totalDurationMs}ms
             </span>
           </div>
-          <WorkflowGraph nodesTrace={selected.nodes} heightClass="h-[290px]" />
+          <WorkflowGraph nodesTrace={selected.nodes} heightClass="h-[460px] md:h-[310px]" />
         </div>
       )}
 
