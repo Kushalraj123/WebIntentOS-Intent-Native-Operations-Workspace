@@ -14,11 +14,30 @@ import { governanceRouter } from './routes/governanceRoutes.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
+
+  const allowedOrigins = env.clientOrigin
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(
     cors({
-      origin: env.clientOrigin === '*' ? true : [env.clientOrigin, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes('*')) {
+          callback(null, true);
+          return;
+        }
+        const normalized = origin.replace(/\/+$/, '');
+        const isLocal = normalized === 'http://localhost:5173' || normalized === 'http://127.0.0.1:5173';
+        const isVercelPreview = env.allowVercelPreviews && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized);
+        if (allowedOrigins.includes(normalized) || isLocal || isVercelPreview) {
+          callback(null, true);
+          return;
+        }
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      },
       credentials: true
     })
   );
@@ -31,6 +50,14 @@ export function createApp() {
     legacyHeaders: false
   });
   app.use('/api', limiter);
+
+  app.get('/', (_req, res) => {
+    res.json({
+      service: 'WebIntentOS API',
+      status: 'running',
+      healthCheck: '/api/health'
+    });
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({

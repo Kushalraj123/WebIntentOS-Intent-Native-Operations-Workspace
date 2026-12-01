@@ -1,6 +1,6 @@
 import fs from 'fs';
 import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import type { MongoMemoryServer } from 'mongodb-memory-server';
 import { env } from '../config/env.js';
 
 let memoryServer: MongoMemoryServer | null = null;
@@ -22,16 +22,20 @@ export async function connectDatabase(customUri?: string): Promise<{ mode: 'exte
     return { mode: activeDbMode, uri: targetUri };
   }
 
+  const isAtlasOrProd = targetUri.startsWith('mongodb+srv://') || env.nodeEnv === 'production';
+  const timeoutMs = isAtlasOrProd ? 10000 : 2500;
+
   try {
-    await mongoose.connect(targetUri, { serverSelectionTimeoutMS: 2500 });
+    await mongoose.connect(targetUri, { serverSelectionTimeoutMS: timeoutMs });
     activeDbMode = 'external-mongodb';
     return { mode: activeDbMode, uri: targetUri };
   } catch (err) {
     if (!env.useInMemoryDbFallback && !customUri) {
       throw err;
     }
+    const { MongoMemoryServer: MemServer } = await import('mongodb-memory-server');
     const systemBinary = detectSystemMongodBinary();
-    memoryServer = await MongoMemoryServer.create(
+    memoryServer = await MemServer.create(
       systemBinary ? { binary: { systemBinary } } : undefined
     );
     const memUri = memoryServer.getUri();
