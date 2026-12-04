@@ -9,6 +9,9 @@ import { WorkflowRun } from '../models/WorkflowRun.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { SessionContext } from '../models/SessionContext.js';
 import { AppSettings } from '../models/AppSettings.js';
+import { Integration } from '../models/Integration.js';
+import { DesktopAgent } from '../models/DesktopAgent.js';
+import { ApplicationProfile } from '../models/DesktopAgent.js';
 
 function daysAgo(days: number): Date {
   const d = new Date();
@@ -757,6 +760,105 @@ export async function seedDatabase(options: { forceReset?: boolean } = {}): Prom
     timestamp: new Date()
   });
 
+  await Integration.insertMany([
+    {
+      name: 'Shopify API',
+      description: 'Direct REST API integration with Shopify for product, order, and customer management',
+      applicationName: 'Shopify',
+      applicationVersion: '2024-01',
+      method: 'api',
+      capabilities: ['read', 'write', 'execute', 'batch_read', 'batch_write', 'verify', 'discover'],
+      credentials: {
+        type: 'api_key',
+        apiKey: 'shpat_demo_key_placeholder',
+      },
+      baseUrl: 'https://demo-shop.myshopify.com/admin/api/2024-01',
+      timeoutMs: 30000,
+      healthCheckPath: '/shop.json',
+      metadata: { shopDomain: 'demo-shop.myshopify.com' },
+      enabled: true,
+      createdBy: 'USR-1001',
+      updatedBy: 'USR-1001',
+    },
+    {
+      name: 'Internal ERP Database',
+      description: 'Direct authorized MongoDB connection to internal ERP system',
+      applicationName: 'Internal ERP',
+      applicationVersion: '3.2',
+      method: 'database',
+      capabilities: ['read', 'write', 'execute', 'batch_read', 'batch_write', 'verify', 'discover'],
+      credentials: {
+        type: 'database',
+        databaseUri: 'mongodb://localhost:27017',
+        databaseName: 'erp_production',
+      },
+      timeoutMs: 15000,
+      metadata: { connectionPoolSize: 10 },
+      enabled: true,
+      createdBy: 'USR-1001',
+      updatedBy: 'USR-1001',
+    },
+    {
+      name: 'Inventory CSV Export',
+      description: 'Scheduled CSV file export from warehouse management system',
+      applicationName: 'Warehouse WMS',
+      applicationVersion: '2.1',
+      method: 'csv_excel',
+      capabilities: ['read', 'batch_read', 'verify'],
+      credentials: { type: 'none' },
+      metadata: { filePath: './generated_reports/inventory_export.csv', format: 'csv', schedule: '0 2 * * *' },
+      enabled: true,
+      createdBy: 'USR-1001',
+      updatedBy: 'USR-1001',
+    },
+    {
+      name: 'Desktop Automation Agent',
+      description: 'Windows UI Automation connector for legacy desktop applications',
+      applicationName: 'Legacy POS System',
+      applicationVersion: '1.0',
+      method: 'desktop_ui_automation',
+      capabilities: ['read', 'write', 'execute', 'verify'],
+      credentials: { type: 'none' },
+      metadata: { agentId: 'AGENT-001', executableName: 'pos.exe', windowTitles: ['Point of Sale - *'] },
+      enabled: false,
+      createdBy: 'USR-1001',
+      updatedBy: 'USR-1001',
+    },
+  ]);
+
+  await DesktopAgent.insertMany([
+    {
+      agentId: 'AGENT-001',
+      deviceId: 'DESKTOP-WORKSTATION-01',
+      deviceName: 'Warehouse Workstation 1',
+      os: 'Windows 11 Pro',
+      osVersion: '10.0.22631',
+      agentVersion: '1.0.0',
+      status: 'offline',
+      lastHeartbeat: new Date(Date.now() - 3600000),
+      connectedIntegrations: [],
+      detectedApplications: [],
+      capabilities: { uiAutomation: true, accessibility: true, ocr: true, computerVision: false, screenshot: true },
+      resourceUsage: { cpuPercent: 2, memoryMb: 145, diskMb: 520 },
+      registeredAt: new Date('2024-01-15'),
+    },
+    {
+      agentId: 'AGENT-002',
+      deviceId: 'LAPTOP-MANAGER-02',
+      deviceName: 'Manager Laptop',
+      os: 'Windows 11 Pro',
+      osVersion: '10.0.22631',
+      agentVersion: '1.0.0',
+      status: 'online',
+      lastHeartbeat: new Date(),
+      connectedIntegrations: [],
+      detectedApplications: [],
+      capabilities: { uiAutomation: true, accessibility: true, ocr: false, computerVision: false, screenshot: true },
+      resourceUsage: { cpuPercent: 5, memoryMb: 230, diskMb: 890 },
+      registeredAt: new Date('2024-01-20'),
+    },
+  ]);
+
   return {
     seeded: true,
     counts: {
@@ -764,7 +866,9 @@ export async function seedDatabase(options: { forceReset?: boolean } = {}): Prom
       products: products.length,
       customers: customers.length,
       orders: orders.length,
-      payments: payments.length
+      payments: payments.length,
+      integrations: 4,
+      agents: 2,
     }
   };
 }

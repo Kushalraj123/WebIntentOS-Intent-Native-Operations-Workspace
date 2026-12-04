@@ -7,22 +7,31 @@ import {
   Boxes,
   ChevronDown,
   CreditCard,
+  Cpu,
+  Database,
   FileSpreadsheet,
+  Globe,
+  HardDrive,
   History,
   LayoutDashboard,
   Lock,
   LogOut,
   Menu,
   Moon,
+  Network,
   Package,
   Search,
+  Server,
   Settings,
+  Shield,
   ShoppingCart,
   Sparkles,
   Sun,
+  Terminal,
   UserCog,
   Users,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
@@ -34,7 +43,18 @@ const NAV_GROUPS = [
     items: [
       { to: '/app', label: 'AI Command', icon: Sparkles },
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { to: '/workflows', label: 'Workflows', icon: Activity }
+      { to: '/workflows', label: 'Workflows', icon: Activity },
+      { to: '/workflow-planner', label: 'Workflow Planner', icon: Zap },
+      { to: '/performance', label: 'Performance', icon: BarChart3 },
+      { to: '/error-recovery', label: 'Error Recovery', icon: Shield },
+    ]
+  },
+  {
+    title: 'Integrations & Automation',
+    items: [
+      { to: '/integrations', label: 'Integrations', icon: Globe },
+      { to: '/agents', label: 'Desktop Agents', icon: Cpu },
+      { to: '/app-discovery', label: 'App Discovery', icon: Network },
     ]
   },
   {
@@ -53,6 +73,7 @@ const NAV_GROUPS = [
     title: 'Security & Governance',
     items: [
       { to: '/history', label: 'Audit Trail', icon: History },
+      { to: '/audit-history', label: 'Audit History', icon: FileSpreadsheet },
       { to: '/users', label: 'Users', icon: UserCog },
       { to: '/permissions', label: 'Permissions', icon: Lock },
       { to: '/settings', label: 'Settings', icon: Settings }

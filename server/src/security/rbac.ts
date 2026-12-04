@@ -11,9 +11,11 @@ export type Permission =
   | 'orders:read'
   | 'orders:write'
   | 'payments:read'
+  | 'payments:write'
   | 'payments:investigate'
   | 'analytics:read'
   | 'reports:read'
+  | 'reports:write'
   | 'reports:generate'
   | 'reports:export'
   | 'workflows:read'
@@ -24,7 +26,16 @@ export type Permission =
   | 'users:write'
   | 'permissions:read'
   | 'settings:read'
-  | 'settings:write';
+  | 'settings:write'
+  | 'integrations:read'
+  | 'integrations:write'
+  | 'integrations:execute'
+  | 'agents:read'
+  | 'agents:write'
+  | 'agents:execute'
+  | 'automation:read'
+  | 'automation:write'
+  | 'automation:execute';
 
 export const ALL_PERMISSIONS: Permission[] = [
   'products:read',
@@ -37,9 +48,11 @@ export const ALL_PERMISSIONS: Permission[] = [
   'orders:read',
   'orders:write',
   'payments:read',
+  'payments:write',
   'payments:investigate',
   'analytics:read',
   'reports:read',
+  'reports:write',
   'reports:generate',
   'reports:export',
   'workflows:read',
@@ -50,7 +63,16 @@ export const ALL_PERMISSIONS: Permission[] = [
   'users:write',
   'permissions:read',
   'settings:read',
-  'settings:write'
+  'settings:write',
+  'integrations:read',
+  'integrations:write',
+  'integrations:execute',
+  'agents:read',
+  'agents:write',
+  'agents:execute',
+  'automation:read',
+  'automation:write',
+  'automation:execute',
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -77,7 +99,16 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'audit:read',
     'users:read',
     'permissions:read',
-    'settings:read'
+    'settings:read',
+    'integrations:read',
+    'integrations:write',
+    'integrations:execute',
+    'agents:read',
+    'agents:write',
+    'agents:execute',
+    'automation:read',
+    'automation:write',
+    'automation:execute',
   ],
   ANALYST: [
     'products:read',
@@ -94,7 +125,10 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'workflows:read',
     'workflows:execute',
     'audit:read',
-    'permissions:read'
+    'permissions:read',
+    'integrations:read',
+    'agents:read',
+    'automation:read',
   ],
   STAFF: [
     'products:read',
@@ -103,7 +137,11 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'orders:read',
     'orders:write',
     'workflows:read',
-    'workflows:execute'
+    'workflows:execute',
+    'integrations:read',
+    'agents:read',
+    'automation:read',
+    'automation:execute',
   ]
 };
 

@@ -11,6 +11,7 @@ import { customersRouter, ordersRouter, paymentsRouter } from './routes/commerce
 import { reportsRouter } from './routes/reportsRoutes.js';
 import { analyticsRouter } from './routes/analyticsRoutes.js';
 import { governanceRouter } from './routes/governanceRoutes.js';
+import { integrationRouterApi } from './routes/integrationRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -78,6 +79,7 @@ export function createApp() {
   app.use('/api/reports', reportsRouter);
   app.use('/api/analytics', analyticsRouter);
   app.use('/api/governance', governanceRouter);
+  app.use('/api/integrations', integrationRouterApi);
 
   app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error('[API Error]', err.message);
