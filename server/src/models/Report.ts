@@ -7,6 +7,7 @@ export interface IReport extends Document {
   format: 'CSV' | 'XLSX';
   fileName: string;
   filePath: string;
+  fileContentBase64?: string;
   rowCount: number;
   summary: Record<string, unknown>;
   dateRange: {
@@ -30,6 +31,7 @@ const ReportSchema = new Schema<IReport>(
     format: { type: String, enum: ['CSV', 'XLSX'], required: true, default: 'CSV' },
     fileName: { type: String, required: true },
     filePath: { type: String, required: true },
+    fileContentBase64: { type: String },
     rowCount: { type: Number, required: true, default: 0 },
     summary: { type: Schema.Types.Mixed, default: {} },
     dateRange: {

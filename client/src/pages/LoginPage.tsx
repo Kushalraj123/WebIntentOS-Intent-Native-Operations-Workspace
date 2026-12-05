@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Lock, ShieldCheck, Sparkles } from 'lucide-react';
@@ -43,6 +43,16 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('Demo@2026');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [wakingServer, setWakingServer] = useState(false);
+
+  useEffect(() => {
+    if (!submitting) {
+      setWakingServer(false);
+      return;
+    }
+    const timer = setTimeout(() => setWakingServer(true), 3500);
+    return () => clearTimeout(timer);
+  }, [submitting]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,9 +150,14 @@ export const LoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">Work Email</label>
+              <label htmlFor="login-email" className="block text-xs font-medium text-slate-400 mb-1.5">
+                Work Email
+              </label>
               <input
+                id="login-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -150,11 +165,16 @@ export const LoginPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
+              <label htmlFor="login-password" className="block text-xs font-medium text-slate-400 mb-1.5">
+                Password
+              </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-password"
+                  name="password"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -173,7 +193,7 @@ export const LoginPage: React.FC = () => {
               className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-electric-600 to-cyanpulse-500 hover:from-electric-500 hover:to-cyanpulse-400 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-glow transition-all disabled:opacity-60"
             >
               <Sparkles className="w-4 h-4" />
-              {submitting ? 'Authenticating...' : 'Enter WebIntentOS'}
+              {submitting ? (wakingServer ? 'Waking backend server...' : 'Authenticating...') : 'Enter WebIntentOS'}
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

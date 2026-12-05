@@ -740,8 +740,13 @@ export async function resumeWorkflowClarification(params: {
 
   const field = existing.clarification?.field || 'productId';
   const overrides: Record<string, unknown> = { [field]: params.selectedValue };
+  const initialSharedState: Record<string, unknown> = {};
   if (field === 'productId') {
     intent.entities.productId = params.selectedValue;
+    initialSharedState.resolvedProductId = params.selectedValue;
+  } else if (field === 'paymentId') {
+    intent.entities.paymentId = params.selectedValue;
+    initialSharedState.resolvedPaymentId = params.selectedValue;
   }
 
   // Find index after the entity resolution step
@@ -761,7 +766,7 @@ export async function resumeWorkflowClarification(params: {
     startedAt: Date.now(),
     idempotencyKey: existing.idempotencyKey,
     startIndex: nextIndex,
-    initialSharedState: { resolvedProductId: params.selectedValue },
+    initialSharedState,
     inputOverrides: overrides
   });
 }

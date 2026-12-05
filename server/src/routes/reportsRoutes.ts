@@ -66,9 +66,24 @@ reportsRouter.post('/generate', requirePermissions('reports:generate', 'reports:
 
 reportsRouter.get('/:reportId/download', requirePermissions('reports:read'), async (req, res) => {
   const report = await Report.findOne({ reportId: String(req.params.reportId).toUpperCase() }).lean();
-  if (!report || !fs.existsSync(report.filePath)) {
-    res.status(404).json({ error: 'Report file not found on disk.' });
+  if (!report) {
+    res.status(404).json({ error: 'Report not found.' });
     return;
   }
-  res.download(report.filePath, report.fileName);
+  if (fs.existsSync(report.filePath)) {
+    res.download(report.filePath, report.fileName);
+    return;
+  }
+  if (report.fileContentBase64) {
+    const buffer = Buffer.from(report.fileContentBase64, 'base64');
+    const mime =
+      report.format === 'XLSX'
+        ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        : 'text/csv; charset=utf-8';
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Content-Disposition', `attachment; filename="${report.fileName}"`);
+    res.send(buffer);
+    return;
+  }
+  res.status(404).json({ error: 'Report file content not available.' });
 });

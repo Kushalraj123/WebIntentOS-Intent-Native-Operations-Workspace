@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE } from '../lib/api';
 
 const CAPABILITIES = [
   {
@@ -86,6 +87,10 @@ const DEMO_SCENARIOS = [
 export const LandingPage: React.FC = () => {
   const { user } = useAuth();
   const workspaceTarget = user ? '/app' : '/login';
+
+  useEffect(() => {
+    fetch(`${API_BASE}/health`).catch(() => undefined);
+  }, []);
 
   return (
     <div className="min-h-screen bg-obsidian-950 text-slate-100 relative overflow-hidden">

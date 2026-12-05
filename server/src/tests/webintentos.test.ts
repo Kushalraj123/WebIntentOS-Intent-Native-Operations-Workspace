@@ -9,6 +9,7 @@ import { parseNaturalDateRange, parseThresholdDays } from '../engine/dateParser.
 import { interpretDeterministically } from '../engine/intentEngine.js';
 import { planShortestWorkflow } from '../engine/planner.js';
 import { Product } from '../models/Product.js';
+import { Report } from '../models/Report.js';
 import { AuditLog } from '../models/AuditLog.js';
 
 let mongod: MongoMemoryServer;
@@ -286,5 +287,56 @@ describe('Integration Tests: Context Isolation, Idempotency, Traditional APIs & 
       .set('Authorization', `Bearer ${analystToken}`);
     expect(listRes.status).toBe(200);
     expect(listRes.body.items[0].stock).toBe(88);
+  });
+
+  it('handles ambiguous "Find why this payment failed." via clarification and recovers cleanly', async () => {
+    const initRes = await request(app)
+      .post('/api/intent/execute')
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({
+        request: 'Find why this payment failed.',
+        sessionId: 'pay-ambig-sess'
+      });
+
+    expect(initRes.status).toBe(200);
+    expect(initRes.body.status).toBe('WAITING_FOR_INPUT');
+    expect(initRes.body.clarification.field).toBe('paymentId');
+    expect(initRes.body.clarification.options.length).toBeGreaterThanOrEqual(2);
+
+    const resumeRes = await request(app)
+      .post(`/api/intent/${initRes.body.workflowId}/clarify`)
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({ selectedValue: 'PAY-1004' });
+
+    expect(resumeRes.status).toBe(200);
+    expect(resumeRes.body.status).toBe('VERIFIED');
+    expect(resumeRes.body.finalResult.diagnosis.paymentId).toBe('PAY-1004');
+    expect(resumeRes.body.finalResult.diagnosis.failureCode).toBe('CARD_3DS_DECLINED');
+  });
+
+  it('serves "Prepare this report using last month\'s data." from MongoDB even if ephemeral disk file is removed', async () => {
+    const res = await request(app)
+      .post('/api/intent/execute')
+      .set('Authorization', `Bearer ${analystToken}`)
+      .send({
+        request: "Prepare this report using last month's data.",
+        sessionId: 'ephemeral-report-sess'
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('VERIFIED');
+    const reportId = res.body.finalResult.reportId as string;
+    const reportDoc = await Report.findOne({ reportId }).lean();
+    expect(reportDoc?.fileContentBase64).toBeTruthy();
+
+    if (reportDoc?.filePath && fs.existsSync(reportDoc.filePath)) {
+      fs.unlinkSync(reportDoc.filePath);
+    }
+
+    const downloadRes = await request(app)
+      .get(`/api/reports/${reportId}/download`)
+      .set('Authorization', `Bearer ${analystToken}`);
+    expect(downloadRes.status).toBe(200);
+    expect(downloadRes.text).toContain('Order ID');
   });
 });

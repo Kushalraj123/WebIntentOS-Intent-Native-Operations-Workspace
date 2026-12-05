@@ -205,11 +205,11 @@ export function interpretDeterministically(
     };
   }
 
-  // 2. Demo 2: Payment Investigation ("Find why payment PAY-1004 failed")
+  // 2. Demo 2: Payment Investigation ("Find why payment PAY-1004 failed" or "Find why this payment failed")
   if (paymentIdMatch || (/\bpayment\b/.test(lower) && /\b(why|fail|failed|reason|investigate|diagnose|error)\b/.test(lower))) {
     const pid = paymentIdMatch ? paymentIdMatch[0].toUpperCase() : undefined;
     return {
-      goal: pid ? `Investigate failure root cause for payment ${pid}` : 'Investigate failed payment root cause',
+      goal: pid ? `Investigate failure root cause for payment ${pid}` : 'Resolve failed payment and investigate root cause',
       goalCapabilities: ['payment_diagnosis'],
       initialCapabilities: pid ? ['payment_id_known'] : [],
       entities: { paymentId: pid },
@@ -217,10 +217,10 @@ export function interpretDeterministically(
       dateRange,
       requiredData: ['payment_record', 'linked_order', 'gateway_trace'],
       outputFormat: 'DIAGNOSIS',
-      necessaryActionHints: ['payment.investigate'],
-      missingInformation: pid ? [] : ['Specific paymentId (e.g., PAY-1004)'],
+      necessaryActionHints: pid ? ['payment.investigate'] : ['payment.resolveFailedEntity', 'payment.investigate'],
+      missingInformation: [],
       potentialRisks: [],
-      confidence: pid ? 0.97 : 0.78,
+      confidence: pid ? 0.97 : 0.9,
       supported: true,
       usesSessionContext: false
     };

@@ -18,20 +18,24 @@ function ensureReportsDir() {
   }
 }
 
-function writeCsvFile(filePath: string, headers: string[], rows: Array<Array<string | number>>) {
+function writeCsvFile(filePath: string, headers: string[], rows: Array<Array<string | number>>): Buffer {
   const escape = (v: string | number) => {
     const s = String(v ?? '');
     return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))];
-  fs.writeFileSync(filePath, lines.join('\n'), 'utf8');
+  const buf = Buffer.from(lines.join('\n'), 'utf8');
+  fs.writeFileSync(filePath, buf);
+  return buf;
 }
 
-function writeXlsxFile(filePath: string, sheetName: string, headers: string[], rows: Array<Array<string | number>>) {
+function writeXlsxFile(filePath: string, sheetName: string, headers: string[], rows: Array<Array<string | number>>): Buffer {
   const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, sheetName);
-  XLSX.writeFile(wb, filePath);
+  const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+  fs.writeFileSync(filePath, buf);
+  return buf;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -393,11 +397,75 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
 
   // ======================== PAYMENTS ========================
   {
+    id: 'payment.resolveFailedEntity',
+    name: 'Resolve Failed Payment',
+    description: 'Finds failed payments and asks the user to clarify when multiple failed payments exist.',
+    domain: 'payments',
+    inputSchema: z.object({ paymentId: z.string().optional() }).passthrough(),
+    outputDescription: 'Single resolved paymentId or clarification prompt',
+    requiredPermissions: ['payments:read'],
+    preconditions: [],
+    produces: ['payment_id_known'],
+    dependencies: [],
+    riskLevel: 'LOW',
+    isMutation: false,
+    estimatedTimeMs: 24,
+    resourceWeight: 1,
+    async execute(ctx, input) {
+      if (input.paymentId) {
+        ctx.sharedState.resolvedPaymentId = input.paymentId.toUpperCase();
+        return {
+          success: true,
+          resourceType: 'Payment',
+          resourceId: input.paymentId.toUpperCase(),
+          data: { paymentId: input.paymentId.toUpperCase() }
+        };
+      }
+      const failed = await Payment.find({ status: 'FAILED' }).sort({ createdAt: -1 }).lean();
+      if (failed.length === 0) {
+        return {
+          success: false,
+          resourceType: 'Payment',
+          error: { code: 'NOT_FOUND', message: 'No failed payments found to investigate.', retryable: false }
+        };
+      }
+      if (failed.length === 1) {
+        ctx.sharedState.resolvedPaymentId = failed[0].paymentId;
+        return {
+          success: true,
+          resourceType: 'Payment',
+          resourceId: failed[0].paymentId,
+          data: { paymentId: failed[0].paymentId }
+        };
+      }
+      return {
+        success: false,
+        resourceType: 'Payment',
+        clarificationNeeded: {
+          question: `Found ${failed.length} failed payments. Which payment would you like to investigate?`,
+          field: 'paymentId',
+          options: failed.map((p) => ({
+            label: `${p.paymentId} — ${p.customerName} (₹${p.amount.toLocaleString('en-IN')}, ${p.failureCode || 'FAILED'})`,
+            value: p.paymentId,
+            meta: { paymentId: p.paymentId, orderId: p.orderId, amount: p.amount }
+          }))
+        }
+      };
+    },
+    async verify(ctx) {
+      const pid = ctx.sharedState.resolvedPaymentId;
+      return {
+        verified: Boolean(pid),
+        evidence: pid ? `Resolved target failed payment ${pid}.` : 'Awaiting user payment selection.'
+      };
+    }
+  },
+  {
     id: 'payment.get',
     name: 'Fetch Payment Record',
     description: 'Retrieves a single payment record by payment ID.',
     domain: 'payments',
-    inputSchema: z.object({ paymentId: z.string() }).passthrough(),
+    inputSchema: z.object({ paymentId: z.string().optional() }).passthrough(),
     outputDescription: 'Single payment document',
     requiredPermissions: ['payments:read'],
     preconditions: ['payment_id_known'],
@@ -408,7 +476,8 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
     estimatedTimeMs: 25,
     resourceWeight: 1,
     async execute(ctx, input) {
-      const pay = await Payment.findOne({ paymentId: input.paymentId.toUpperCase() }).lean();
+      const pid = (input.paymentId || (ctx.sharedState.resolvedPaymentId as string) || '').toUpperCase();
+      const pay = await Payment.findOne({ paymentId: pid }).lean();
       if (!pay) {
         return {
           success: false,
@@ -497,7 +566,7 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
     name: 'Unified Payment Failure Investigation',
     description: 'Retrieves payment, linked order, and gateway failure trace in a single correlated query and diagnoses root cause.',
     domain: 'payments',
-    inputSchema: z.object({ paymentId: z.string() }).passthrough(),
+    inputSchema: z.object({ paymentId: z.string().optional() }).passthrough(),
     outputDescription: 'Complete payment failure investigation with linked order and recovery steps',
     requiredPermissions: ['payments:read', 'payments:investigate', 'orders:read'],
     preconditions: ['payment_id_known'],
@@ -508,7 +577,7 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
     estimatedTimeMs: 30,
     resourceWeight: 1,
     async execute(ctx, input) {
-      const pid = input.paymentId.toUpperCase();
+      const pid = (input.paymentId || (ctx.sharedState.resolvedPaymentId as string) || '').toUpperCase();
       const payment = await Payment.findOne({ paymentId: pid }).lean();
       if (!payment) {
         return {
@@ -903,11 +972,10 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
         Number(c.totalSpent || 0)
       ]);
 
-      if (format === 'XLSX') {
-        writeXlsxFile(filePath, 'Customers', headers, rows);
-      } else {
-        writeCsvFile(filePath, headers, rows);
-      }
+      const fileBuffer =
+        format === 'XLSX'
+          ? writeXlsxFile(filePath, 'Customers', headers, rows)
+          : writeCsvFile(filePath, headers, rows);
 
       const report = await Report.create({
         reportId,
@@ -916,6 +984,7 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
         format,
         fileName,
         filePath,
+        fileContentBase64: fileBuffer.toString('base64'),
         rowCount: rows.length,
         summary: { customerCount: rows.length },
         createdBy: { userId: ctx.actor.userId, email: ctx.actor.email, role: ctx.actor.role }
@@ -938,11 +1007,11 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
     async verify(_ctx, _input, execResult) {
       const reportId = execResult.resourceId;
       const report = await Report.findOne({ reportId }).lean();
-      const exists = Boolean(report && fs.existsSync(report.filePath));
+      const exists = Boolean(report && (report.fileContentBase64 || fs.existsSync(report.filePath)));
       return {
         verified: exists,
         evidence: exists
-          ? `Verified report ${reportId} on disk (${report?.fileName}, ${report?.rowCount} rows) and registered in MongoDB.`
+          ? `Verified report ${reportId} (${report?.fileName}, ${report?.rowCount} rows) persisted in MongoDB.`
           : `Report file verification failed for ${reportId}.`
       };
     }
@@ -1017,8 +1086,10 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
         new Date(String(o.createdAt)).toISOString().slice(0, 10)
       ]);
 
-      if (format === 'XLSX') writeXlsxFile(filePath, 'Sales Report', headers, rows);
-      else writeCsvFile(filePath, headers, rows);
+      const fileBuffer =
+        format === 'XLSX'
+          ? writeXlsxFile(filePath, 'Sales Report', headers, rows)
+          : writeCsvFile(filePath, headers, rows);
 
       const report = await Report.create({
         reportId,
@@ -1027,6 +1098,7 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
         format,
         fileName,
         filePath,
+        fileContentBase64: fileBuffer.toString('base64'),
         rowCount: rows.length,
         summary: (ctx.sharedState.salesSummary as Record<string, unknown>) || {},
         createdBy: { userId: ctx.actor.userId, email: ctx.actor.email, role: ctx.actor.role }
@@ -1047,10 +1119,10 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
     },
     async verify(_ctx, _input, execResult) {
       const report = await Report.findOne({ reportId: execResult.resourceId }).lean();
-      const ok = Boolean(report && fs.existsSync(report.filePath));
+      const ok = Boolean(report && (report.fileContentBase64 || fs.existsSync(report.filePath)));
       return {
         verified: ok,
-        evidence: ok ? `Verified exported sales file ${report?.fileName} exists on disk.` : 'Sales file missing.'
+        evidence: ok ? `Verified exported sales file ${report?.fileName} persisted in MongoDB.` : 'Sales file missing.'
       };
     }
   },
@@ -1110,11 +1182,10 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
         new Date(o.createdAt).toISOString().slice(0, 10)
       ]);
 
-      if (format === 'XLSX') {
-        writeXlsxFile(filePath, 'Sales Report', headers, rows);
-      } else {
-        writeCsvFile(filePath, headers, rows);
-      }
+      const fileBuffer =
+        format === 'XLSX'
+          ? writeXlsxFile(filePath, 'Sales Report', headers, rows)
+          : writeCsvFile(filePath, headers, rows);
 
       const summary = {
         periodLabel: input.periodLabel || 'Selected Period',
@@ -1132,6 +1203,7 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
         format,
         fileName,
         filePath,
+        fileContentBase64: fileBuffer.toString('base64'),
         rowCount: rows.length,
         summary,
         dateRange: {
@@ -1160,13 +1232,17 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
     },
     async verify(_ctx, _input, execResult) {
       const report = await Report.findOne({ reportId: execResult.resourceId }).lean();
-      const exists = Boolean(report && fs.existsSync(report.filePath));
-      const stat = exists && report ? fs.statSync(report.filePath) : null;
+      const hasContent = Boolean(report && (report.fileContentBase64 || fs.existsSync(report.filePath)));
+      const byteSize = report?.fileContentBase64
+        ? Buffer.from(report.fileContentBase64, 'base64').byteLength
+        : report && fs.existsSync(report.filePath)
+        ? fs.statSync(report.filePath).size
+        : 0;
       return {
-        verified: Boolean(exists && stat && stat.size > 0),
+        verified: Boolean(hasContent && byteSize > 0),
         afterState: execResult.afterState,
-        evidence: exists
-          ? `Verified report ${report?.reportId} saved to ${report?.fileName} (${stat?.size} bytes, ${report?.rowCount} rows) and indexed in MongoDB.`
+        evidence: hasContent
+          ? `Verified report ${report?.reportId} (${report?.fileName}, ${byteSize} bytes, ${report?.rowCount} rows) persisted in MongoDB.`
           : `Report file verification failed for ${execResult.resourceId}.`
       };
     }
@@ -1215,8 +1291,10 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
       const keys = Object.keys(records[0]).filter((k) => k !== '_id' && k !== '__v' && typeof records[0][k] !== 'object');
       const rows = records.map((r) => keys.map((k) => String(r[k] ?? '')));
 
-      if (format === 'XLSX') writeXlsxFile(filePath, entityType, keys, rows);
-      else writeCsvFile(filePath, keys, rows);
+      const fileBuffer =
+        format === 'XLSX'
+          ? writeXlsxFile(filePath, entityType, keys, rows)
+          : writeCsvFile(filePath, keys, rows);
 
       const reportType = entityType === 'Payment' ? 'PAYMENTS' : entityType === 'Customer' ? 'CUSTOMERS' : 'SALES';
       const report = await Report.create({
@@ -1226,6 +1304,7 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
         format,
         fileName,
         filePath,
+        fileContentBase64: fileBuffer.toString('base64'),
         rowCount: rows.length,
         summary: { sourceEntityType: entityType, rowCount: rows.length, fromSessionContext: true },
         createdBy: { userId: ctx.actor.userId, email: ctx.actor.email, role: ctx.actor.role }
@@ -1247,7 +1326,7 @@ export const ACTION_REGISTRY: RegisteredAction<any>[] = [
     },
     async verify(_ctx, _input, execResult) {
       const report = await Report.findOne({ reportId: execResult.resourceId }).lean();
-      const exists = Boolean(report && fs.existsSync(report.filePath));
+      const exists = Boolean(report && (report.fileContentBase64 || fs.existsSync(report.filePath)));
       return {
         verified: exists,
         evidence: exists
