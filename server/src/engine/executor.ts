@@ -221,12 +221,38 @@ export async function executeIntentCommand(params: {
           .join('; ')}`
   });
 
-  if (!plannerReport.selectedWorkflow || !permAllowed) {
-    const blockedMsg = !plannerReport.selectedWorkflow
-      ? 'No valid workflow path found for the requested goal.'
-      : `Security Block: Role ${params.actor.role} does not have permission (${plannerReport.permissionSummary.blockedActions
-          .map((b) => b.missingPermissions.join(', '))
-          .join(', ')}) to execute ${plannerReport.permissionSummary.blockedActions.map((b) => b.actionId).join(', ')}.`;
+  if (!plannerReport.selectedWorkflow) {
+    const failMsg = 'No valid workflow path found in the Action Registry for the requested goal.';
+    nodes.push({
+      nodeId: 'node-completion-no-plan',
+      stage: 'COMPLETION',
+      label: 'No Valid Plan Found',
+      status: 'FAILED',
+      startedAt: new Date(),
+      completedAt: new Date(),
+      error: failMsg
+    });
+    return persistFailedRun(
+      {
+        workflowId,
+        request: params.request,
+        actor: params.actor,
+        sessionId: params.sessionId,
+        intent,
+        mode,
+        plannerReport,
+        nodes,
+        startedAt,
+        idempotencyKey: params.idempotencyKey
+      },
+      failMsg
+    );
+  }
+
+  if (!permAllowed) {
+    const blockedMsg = `Security Block: Role ${params.actor.role} does not have permission (${plannerReport.permissionSummary.blockedActions
+      .map((b) => b.missingPermissions.join(', '))
+      .join(', ')}) to execute ${plannerReport.permissionSummary.blockedActions.map((b) => b.actionId).join(', ')}.`;
 
     nodes.push({
       nodeId: 'node-completion-blocked',

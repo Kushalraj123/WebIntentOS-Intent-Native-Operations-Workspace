@@ -314,6 +314,20 @@ describe('Integration Tests: Context Isolation, Idempotency, Traditional APIs & 
     expect(resumeRes.body.finalResult.diagnosis.failureCode).toBe('CARD_3DS_DECLINED');
   });
 
+  it('handles natural list phrasing "see the failed payment in last month"', async () => {
+    const res = await request(app)
+      .post('/api/intent/execute')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        request: 'see the failed payment in last month',
+        sessionId: 'see-failed-pay-sess'
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('VERIFIED');
+    expect(res.body.finalResult.count).toBeGreaterThanOrEqual(2);
+  });
+
   it('serves "Prepare this report using last month\'s data." from MongoDB even if ephemeral disk file is removed', async () => {
     const res = await request(app)
       .post('/api/intent/execute')

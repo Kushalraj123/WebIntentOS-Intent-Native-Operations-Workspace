@@ -206,7 +206,10 @@ export function interpretDeterministically(
   }
 
   // 2. Demo 2: Payment Investigation ("Find why payment PAY-1004 failed" or "Find why this payment failed")
-  if (paymentIdMatch || (/\bpayment\b/.test(lower) && /\b(why|fail|failed|reason|investigate|diagnose|error)\b/.test(lower))) {
+  if (
+    paymentIdMatch ||
+    (/\bpayments?\b/.test(lower) && /\b(why|reason|investigate|diagnose|cause|explain)\b/.test(lower))
+  ) {
     const pid = paymentIdMatch ? paymentIdMatch[0].toUpperCase() : undefined;
     return {
       goal: pid ? `Investigate failure root cause for payment ${pid}` : 'Resolve failed payment and investigate root cause',
@@ -226,8 +229,8 @@ export function interpretDeterministically(
     };
   }
 
-  // 3. List failed payments (e.g. "Show failed payments from last month")
-  if (/\bpayments?\b/.test(lower) && /\b(show|list|find|get|fetch|failed|pending|captured)\b/.test(lower)) {
+  // 3. List failed payments (e.g. "Show failed payments from last month", "see the failed payment in last month")
+  if (/\bpayments?\b/.test(lower) && /\b(show|see|view|list|find|get|fetch|failed|pending|captured)\b/.test(lower)) {
     const status = /\bfailed\b/.test(lower)
       ? 'FAILED'
       : /\bpending\b/.test(lower)
