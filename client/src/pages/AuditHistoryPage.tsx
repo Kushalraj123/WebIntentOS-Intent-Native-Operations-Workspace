@@ -291,11 +291,14 @@ export const AuditHistoryPage: React.FC = () => {
                 className="bg-obsidian-900/90 border border-slate-800 rounded-xl p-4 hover:border-electric-500/50 transition-colors"
                 onClick={() => { setSelectedLog(log); setShowDetail(true); }}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className={`p-2 rounded-lg ${STATUS_COLORS[log.status]} flex-shrink-0`}>
-                      <STATUS_ICONS[log.status] className="w-5 h-5" />
-                    </div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div className={`p-2 rounded-lg ${STATUS_COLORS[log.status]} flex-shrink-0`}>
+                          {(() => {
+                            const Icon = STATUS_ICONS[log.status];
+                            return <Icon className="w-5 h-5" />;
+                          })()}
+                        </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-sm text-white">{log.auditId}</span>
