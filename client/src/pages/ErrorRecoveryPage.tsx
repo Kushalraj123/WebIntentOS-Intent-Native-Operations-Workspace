@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, Filter, RefreshCw, ChevronDown, ChevronUp,
   AlertTriangle, CheckCircle, XCircle, Info, HelpCircle,
@@ -54,6 +54,11 @@ const STRATEGY_ICONS = {
   stop: XCircle,
   manual_fallback: Terminal,
   revalidate_state: RefreshCcw,
+};
+
+const StrategyIcon: React.FC<{ strategy: keyof typeof STRATEGY_ICONS; className?: string }> = ({ strategy, className }) => {
+  const Icon = STRATEGY_ICONS[strategy];
+  return <Icon className={className} />;
 };
 
 const STRATEGY_LABELS = {
@@ -413,7 +418,7 @@ export const ErrorRecoveryPage: React.FC = () => {
                   <p className="text-sm text-slate-400 mb-2">Suggested Recovery Strategy</p>
                   <div className="flex items-center gap-3">
                     <span className="px-3 py-1 rounded-lg bg-electric-500/20 text-electric-400 flex items-center gap-2">
-                      <STRATEGY_ICONS[selectedEvent.suggestedStrategy as keyof typeof STRATEGY_ICONS] className="w-4 h-4" />
+                      <StrategyIcon strategy={selectedEvent.suggestedStrategy as keyof typeof STRATEGY_ICONS} className="w-4 h-4" />
                       {STRATEGY_LABELS[selectedEvent.suggestedStrategy as keyof typeof STRATEGY_LABELS] || selectedEvent.suggestedStrategy}
                     </span>
                     {selectedEvent.suggestedMethod && (

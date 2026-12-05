@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Wifi, WifiOff, Cpu, HardDrive, MemoryStick, Monitor,
-  Play, Pause, Stop, RefreshCw, Trash2, Edit, Eye,
+  Play, Pause, RefreshCw, Trash2, Edit, Eye,
   AlertTriangle, CheckCircle, XCircle, Zap, Shield,
   Search, Filter, ChevronDown, ChevronUp, MoreHorizontal,
   Download, Upload, Terminal, Square

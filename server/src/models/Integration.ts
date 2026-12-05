@@ -65,8 +65,8 @@ export interface IIntegration extends Document {
   enabled: boolean;
   healthStatus: 'healthy' | 'degraded' | 'unhealthy' | 'unknown';
   lastHealthCheck?: Date;
-  createdBy: mongoose.Types.ObjectId;
-  updatedBy: mongoose.Types.ObjectId;
+  createdBy: string;
+  updatedBy: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -114,8 +114,8 @@ const IntegrationSchema = new Schema<IIntegration>({
   enabled: { type: Boolean, default: true },
   healthStatus: { type: String, enum: ['healthy', 'degraded', 'unhealthy', 'unknown'], default: 'unknown' },
   lastHealthCheck: { type: Date },
-  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  updatedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  createdBy: { type: String, required: true },
+  updatedBy: { type: String, required: true },
 }, {
   timestamps: true,
   collection: 'integrations',

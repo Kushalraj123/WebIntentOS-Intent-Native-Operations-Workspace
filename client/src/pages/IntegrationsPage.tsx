@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Plus, Search, Filter, Settings, Play, Pause, Stop,
+  Plus, Search, Filter, Settings, Play, Pause,
   RefreshCw, Trash2, Edit, Eye, AlertTriangle, CheckCircle,
   XCircle, Wifi, WifiOff, Cpu, Database, Globe, FileSpreadsheet,
   Monitor, MousePointer, Zap, Shield, Clock, Download, Upload,
@@ -73,7 +73,7 @@ const METHOD_ICONS: Record<IntegrationMethod, React.ComponentType<{ className?: 
   accessibility_automation: MousePointer,
   ocr_computer_vision: Eye,
   csv_excel: FileSpreadsheet,
-  human_assistant: Cpu,
+  human_assisted: Cpu,
 };
 
 const METHOD_LABELS: Record<IntegrationMethod, string> = {
