@@ -67,8 +67,6 @@ integrationRouterApi.get('/', requirePermissions('integrations:read'), async (re
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(Number(limit))
-    .populate('createdBy', 'name email')
-    .populate('updatedBy', 'name email')
     .lean();
 
   const total = await Integration.countDocuments(filter);
@@ -110,10 +108,7 @@ integrationRouterApi.get('/capabilities', requirePermissions('integrations:read'
 });
 
 integrationRouterApi.get('/:id', requirePermissions('integrations:read'), async (req, res) => {
-  const integration = await Integration.findById(req.params.id)
-    .populate('createdBy', 'name email')
-    .populate('updatedBy', 'name email')
-    .lean();
+  const integration = await Integration.findById(req.params.id).lean();
 
   if (!integration) {
     res.status(404).json({ error: 'Integration not found' });

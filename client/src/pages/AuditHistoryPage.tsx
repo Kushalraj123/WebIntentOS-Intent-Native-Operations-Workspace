@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search, Filter, RefreshCw, ChevronDown, ChevronUp,
+  Search, Filter, RefreshCw, ChevronDown, ChevronUp, ChevronLeft, ChevronRight,
   Download, Eye, Shield, CheckCircle, XCircle,
   AlertTriangle, Info, HelpCircle, Clock, User,
   FileText, Database, Globe, Zap, Settings,
@@ -54,6 +54,11 @@ const STATUS_ICONS = {
   BLOCKED: AlertTriangle,
   APPROVAL_REQUESTED: HelpCircle,
   CLARIFICATION_REQUESTED: Info,
+};
+
+const StatusIcon: React.FC<{ status: keyof typeof STATUS_ICONS; className?: string }> = ({ status, className }) => {
+  const Icon = STATUS_ICONS[status];
+  return <Icon className={className} />;
 };
 
 export const AuditHistoryPage: React.FC = () => {
@@ -291,14 +296,11 @@ export const AuditHistoryPage: React.FC = () => {
                 className="bg-obsidian-900/90 border border-slate-800 rounded-xl p-4 hover:border-electric-500/50 transition-colors"
                 onClick={() => { setSelectedLog(log); setShowDetail(true); }}
               >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className={`p-2 rounded-lg ${STATUS_COLORS[log.status]} flex-shrink-0`}>
-                          {(() => {
-                            const Icon = STATUS_ICONS[log.status];
-                            return <Icon className="w-5 h-5" />;
-                          })()}
-                        </div>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className={`p-2 rounded-lg ${STATUS_COLORS[log.status]} flex-shrink-0`}>
+                      <StatusIcon status={log.status} className="w-5 h-5" />
+                    </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-sm text-white">{log.auditId}</span>

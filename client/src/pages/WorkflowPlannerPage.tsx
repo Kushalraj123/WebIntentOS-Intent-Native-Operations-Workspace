@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Search, Filter, RefreshCw, Play, Pause, Stop,
+  Search, Filter, RefreshCw, Play, Pause,
   ChevronDown, ChevronUp, MoreHorizontal, Settings,
   Zap, Shield, Globe, Database, FileSpreadsheet, Cpu,
   Eye, Edit, Trash2, Copy, Download, Upload,

@@ -39,7 +39,7 @@ interface UserProfile {
 
 export const SettingsPage: React.FC = () => {
   const { user, pushNotification } = useAuth();
-  const [activeTab, setActiveTab] = useState<'general' | 'ai' | 'security' | 'integrations' | 'profile'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'ai' | 'security' | 'integrations' | 'cost' | 'profile'>('general');
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -316,15 +316,15 @@ export const SettingsPage: React.FC = () => {
                   <h3 className="font-medium text-white mb-2">API Keys (Configure in Environment)</h3>
                   <div className="grid sm:grid-cols-2 gap-4 text-sm">
                     <div className="flex items-center gap-2">
-                      <span className={`w-3 h-3 rounded-full ${process.env.GEMINI_API_KEY ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                      <span>Gemini API Key: {process.env.GEMINI_API_KEY ? 'Configured' : 'Not Set'}</span>
+                      <span className={`w-3 h-3 rounded-full ${import.meta.env.VITE_GEMINI_API_KEY ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                      <span>Gemini API Key: {import.meta.env.VITE_GEMINI_API_KEY ? 'Configured' : 'Not Set'}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className={`w-3 h-3 rounded-full ${process.env.OPENAI_API_KEY ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                      <span>OpenAI API Key: {process.env.OPENAI_API_KEY ? 'Configured' : 'Not Set'}</span>
+                      <span className={`w-3 h-3 rounded-full ${import.meta.env.VITE_OPENAI_API_KEY ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                      <span>OpenAI API Key: {import.meta.env.VITE_OPENAI_API_KEY ? 'Configured' : 'Not Set'}</span>
                     </div>
                   </div>
-                  <p className="text-slate-400 text-sm mt-2">Set GEMINI_API_KEY and OPENAI_API_KEY in your environment variables to enable LLM features.</p>
+                  <p className="text-slate-400 text-sm mt-2">Set VITE_GEMINI_API_KEY and VITE_OPENAI_API_KEY in your environment variables to enable LLM features.</p>
                 </div>
               </div>
               <div className="pt-4 border-t border-slate-800 flex justify-end">
