@@ -97,12 +97,12 @@ export const Layout: React.FC = () => {
 
   const roleBadgeColor =
     user?.role === 'ADMIN'
-      ? 'bg-electric-500/20 text-electric-400 border-electric-500/40'
+      ? 'bg-electric-500/15 text-electric-700 dark:text-electric-400 border-electric-500/40'
       : user?.role === 'MANAGER'
-      ? 'bg-cyanpulse-500/20 text-cyanpulse-400 border-cyanpulse-500/40'
+      ? 'bg-cyanpulse-500/15 text-cyan-700 dark:text-cyanpulse-400 border-cyanpulse-500/40'
       : user?.role === 'ANALYST'
-      ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-      : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/40'
+      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/40';
 
   const hasAnySearchResult =
     searchResults &&
@@ -112,7 +112,7 @@ export const Layout: React.FC = () => {
       searchResults.payments.length > 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-obsidian-950 text-slate-900 dark:text-slate-100">
+    <div className="workspace-shell min-h-screen flex flex-col bg-slate-50 dark:bg-obsidian-950 text-slate-900 dark:text-slate-100">
       {/* Sticky Horizontal Topbar + Navigation Strip */}
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-obsidian-900/90 backdrop-blur-md">
         {/* Tier 1: Brand + Global Search + Profile Actions */}

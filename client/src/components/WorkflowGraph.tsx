@@ -53,43 +53,43 @@ interface StageNodeData extends WorkflowNodeTrace {
 
 const STATUS_STYLES: Record<string, { border: string; badge: string; glow: string }> = {
   PENDING: {
-    border: 'border-slate-600/70',
-    badge: 'bg-slate-700/80 text-slate-300',
+    border: 'border-slate-300 dark:border-slate-600/70',
+    badge: 'bg-slate-200 text-slate-700 dark:bg-slate-700/80 dark:text-slate-300',
     glow: ''
   },
   RUNNING: {
     border: 'border-electric-500',
-    badge: 'bg-electric-500/20 text-electric-400',
+    badge: 'bg-blue-100 text-blue-700 dark:bg-electric-500/20 dark:text-electric-400',
     glow: 'shadow-glow'
   },
   COMPLETED: {
     border: 'border-cyan-500/70',
-    badge: 'bg-cyan-500/20 text-cyan-300',
+    badge: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300',
     glow: ''
   },
   VERIFIED: {
     border: 'border-emerald-500',
-    badge: 'bg-emerald-500/20 text-emerald-300',
+    badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
     glow: 'shadow-[0_0_20px_-4px_rgba(16,185,129,0.35)]'
   },
   FAILED: {
     border: 'border-rose-500',
-    badge: 'bg-rose-500/20 text-rose-300',
+    badge: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300',
     glow: 'shadow-[0_0_20px_-4px_rgba(244,63,94,0.35)]'
   },
   BLOCKED: {
     border: 'border-red-500',
-    badge: 'bg-red-500/20 text-red-300',
+    badge: 'bg-red-100 text-red-800 dark:bg-red-500/20 dark:text-red-300',
     glow: 'shadow-[0_0_20px_-4px_rgba(239,68,68,0.4)]'
   },
   WAITING_FOR_INPUT: {
     border: 'border-amber-400',
-    badge: 'bg-amber-500/20 text-amber-300',
+    badge: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
     glow: 'shadow-[0_0_20px_-4px_rgba(245,158,11,0.35)]'
   },
   WAITING_FOR_APPROVAL: {
     border: 'border-violet-400',
-    badge: 'bg-violet-500/20 text-violet-300',
+    badge: 'bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-300',
     glow: ''
   }
 };

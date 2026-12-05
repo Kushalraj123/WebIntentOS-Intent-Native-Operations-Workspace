@@ -23,6 +23,7 @@ import {
   Zap
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 
 interface OverviewResponse {
   kpis: {
@@ -59,6 +60,8 @@ interface OverviewResponse {
 }
 
 export const DashboardPage: React.FC = () => {
+  const { theme } = useAuth();
+  const isDark = theme === 'dark';
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [error, setError] = useState('');
 
@@ -138,20 +141,20 @@ export const DashboardPage: React.FC = () => {
                     <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="month" stroke="#94A3B8" fontSize={11} />
-                <YAxis stroke="#94A3B8" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1E293B' : '#E2E8F0'} />
+                <XAxis dataKey="month" stroke={isDark ? '#94A3B8' : '#475569'} fontSize={11} />
+                <YAxis stroke={isDark ? '#94A3B8' : '#475569'} fontSize={11} />
                 <Tooltip
                   formatter={(value: number) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Revenue']}
                   contentStyle={{
-                    backgroundColor: '#0C111D',
-                    borderColor: '#334155',
+                    backgroundColor: isDark ? '#0C111D' : '#FFFFFF',
+                    borderColor: isDark ? '#334155' : '#CBD5E1',
                     borderRadius: 10,
-                    color: '#F8FAFC',
+                    color: isDark ? '#F8FAFC' : '#0F172A',
                     fontSize: 12
                   }}
-                  itemStyle={{ color: '#60A5FA', fontWeight: 600 }}
-                  labelStyle={{ color: '#E2E8F0', fontWeight: 700 }}
+                  itemStyle={{ color: isDark ? '#60A5FA' : '#1D4ED8', fontWeight: 600 }}
+                  labelStyle={{ color: isDark ? '#E2E8F0' : '#0F172A', fontWeight: 700 }}
                 />
                 <Area type="monotone" dataKey="revenue" stroke="#3B82F6" fillOpacity={1} fill="url(#revGrad)" />
               </AreaChart>
@@ -164,20 +167,20 @@ export const DashboardPage: React.FC = () => {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.revenueByCategory}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="category" stroke="#94A3B8" fontSize={11} />
-                <YAxis stroke="#94A3B8" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1E293B' : '#E2E8F0'} />
+                <XAxis dataKey="category" stroke={isDark ? '#94A3B8' : '#475569'} fontSize={11} />
+                <YAxis stroke={isDark ? '#94A3B8' : '#475569'} fontSize={11} />
                 <Tooltip
                   formatter={(value: number) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Revenue']}
                   contentStyle={{
-                    backgroundColor: '#0C111D',
-                    borderColor: '#334155',
+                    backgroundColor: isDark ? '#0C111D' : '#FFFFFF',
+                    borderColor: isDark ? '#334155' : '#CBD5E1',
                     borderRadius: 10,
-                    color: '#F8FAFC',
+                    color: isDark ? '#F8FAFC' : '#0F172A',
                     fontSize: 12
                   }}
-                  itemStyle={{ color: '#22D3EE', fontWeight: 600 }}
-                  labelStyle={{ color: '#E2E8F0', fontWeight: 700 }}
+                  itemStyle={{ color: isDark ? '#22D3EE' : '#0E7490', fontWeight: 600 }}
+                  labelStyle={{ color: isDark ? '#E2E8F0' : '#0F172A', fontWeight: 700 }}
                 />
                 <Bar dataKey="revenue" fill="#22D3EE" radius={[6, 6, 0, 0]} />
               </BarChart>

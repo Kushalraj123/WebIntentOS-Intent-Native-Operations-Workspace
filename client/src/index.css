@@ -8,6 +8,48 @@
   }
 }
 
+/* Enhance light-mode contrast across workspace surfaces without affecting dark-only Landing/Login pages */
+html:not(.dark) .workspace-shell .text-slate-400 {
+  color: #475569;
+}
+html:not(.dark) .workspace-shell .text-slate-500 {
+  color: #475569;
+}
+html:not(.dark) .workspace-shell .text-slate-300 {
+  color: #334155;
+}
+html:not(.dark) .workspace-shell .text-slate-200 {
+  color: #1e293b;
+}
+html:not(.dark) .workspace-shell .text-cyanpulse-400,
+html:not(.dark) .workspace-shell .text-cyan-300 {
+  color: #0e7490;
+}
+html:not(.dark) .workspace-shell .text-electric-400,
+html:not(.dark) .workspace-shell .text-electric-300 {
+  color: #1d4ed8;
+}
+html:not(.dark) .workspace-shell .text-emerald-400,
+html:not(.dark) .workspace-shell .text-emerald-300 {
+  color: #047857;
+}
+html:not(.dark) .workspace-shell .text-amber-400,
+html:not(.dark) .workspace-shell .text-amber-300 {
+  color: #b45309;
+}
+html:not(.dark) .workspace-shell .text-rose-400,
+html:not(.dark) .workspace-shell .text-rose-300 {
+  color: #be123c;
+}
+html:not(.dark) .workspace-shell .text-red-400,
+html:not(.dark) .workspace-shell .text-red-300 {
+  color: #b91c1c;
+}
+html:not(.dark) .workspace-shell .text-violet-400,
+html:not(.dark) .workspace-shell .text-violet-300 {
+  color: #6d28d9;
+}
+
 .react-flow__attribution {
   display: none !important;
 }
