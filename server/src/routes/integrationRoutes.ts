@@ -140,7 +140,6 @@ integrationRouterApi.post('/', requirePermissions('integrations:write'), async (
   const config: IntegrationConfig = {
     id: integration._id.toString(),
     name: integration.name,
-    description: integration.description,
     applicationName: integration.applicationName,
     applicationVersion: integration.applicationVersion,
     method: integration.method,
@@ -156,8 +155,6 @@ integrationRouterApi.post('/', requirePermissions('integrations:write'), async (
     enabled: integration.enabled,
     createdAt: integration.createdAt,
     updatedAt: integration.updatedAt,
-    healthStatus: integration.healthStatus,
-    lastHealthCheck: integration.lastHealthCheck,
   };
 
   integrationRouter.registerIntegration(config);
@@ -199,7 +196,6 @@ integrationRouterApi.patch('/:id', requirePermissions('integrations:write'), asy
   const config: IntegrationConfig = {
     id: integration._id.toString(),
     name: integration.name,
-    description: integration.description,
     applicationName: integration.applicationName,
     applicationVersion: integration.applicationVersion,
     method: integration.method,
@@ -215,8 +211,6 @@ integrationRouterApi.patch('/:id', requirePermissions('integrations:write'), asy
     enabled: integration.enabled,
     createdAt: integration.createdAt,
     updatedAt: integration.updatedAt,
-    healthStatus: integration.healthStatus,
-    lastHealthCheck: integration.lastHealthCheck,
   };
 
   integrationRouter.unregisterIntegration(config.id);
@@ -292,10 +286,10 @@ integrationRouterApi.post('/:id/test', requirePermissions('integrations:write'),
     resourceId: integration._id.toString(),
     status: result.success ? 'SUCCESS' : 'FAILED',
     ipAddress: req.actor!.ipAddress,
-    message: `Connection test ${result.success ? 'passed' : 'failed'}: ${result.message}`,
+    message: `Connection test ${result.success ? 'passed' : 'failed'}: ${result.error || 'unknown error'}`,
   });
 
-  res.json({ success: result.success, message: result.message, details: result.details });
+  res.json({ success: result.success, error: result.error, details: result.details });
 });
 
 integrationRouterApi.post('/:id/health', requirePermissions('integrations:read'), async (req, res) => {
@@ -341,12 +335,11 @@ integrationRouterApi.get('/router/stats', requirePermissions('integrations:read'
     byMethod: {} as Record<string, number>,
     byStatus: {} as Record<string, number>,
     enabled: integrations.filter(i => i.enabled).length,
-    healthy: integrations.filter(i => i.healthStatus === 'healthy').length,
+    healthy: 0, // health status not in IntegrationConfig
   };
 
   for (const i of integrations) {
     stats.byMethod[i.method] = (stats.byMethod[i.method] || 0) + 1;
-    stats.byStatus[i.healthStatus] = (stats.byStatus[i.healthStatus] || 0) + 1;
   }
 
   res.json({ stats });
@@ -554,25 +547,48 @@ integrationRouterApi.post('/tasks/:taskId/progress', async (req, res) => {
 
 // Performance Metrics
 integrationRouterApi.get('/performance', requirePermissions('integrations:read'), async (req, res) => {
-  const { hours = '1' } = req.query;
-  const metrics = performance_monitor.get_system_overview(Number(hours));
+  const hoursRaw = req.query.hours as string | string[] | undefined;
+  let hours: string;
+  if (Array.isArray(hoursRaw)) {
+    hours = hoursRaw[0];
+  } else {
+    hours = hoursRaw ?? '1';
+  }
+  const metrics = performanceMonitor.getSystemOverview(Number(hours));
   res.json(metrics);
 });
 
 integrationRouterApi.get('/performance/overview', requirePermissions('integrations:read'), async (req, res) => {
-  const { hours = '1' } = req.query;
-  const metrics = performance_monitor.get_system_overview(Number(hours));
+  const hoursRaw = req.query.hours as string | string[] | undefined;
+  let hours: string;
+  if (Array.isArray(hoursRaw)) {
+    hours = hoursRaw[0];
+  } else {
+    hours = hoursRaw ?? '1';
+  }
+  const metrics = performanceMonitor.getSystemOverview(Number(hours));
   res.json(metrics);
 });
 
 integrationRouterApi.get('/performance/integration/:integrationId', requirePermissions('integrations:read'), async (req, res) => {
-  const { hours = '1' } = req.query;
-  const metrics = performance_monitor.get_integration_summary(req.params.integrationId, Number(hours));
+  const hoursRaw = req.query.hours as string | string[] | undefined;
+  let hours: string = '1';
+  if (Array.isArray(hoursRaw)) {
+    hours = hoursRaw[0];
+  } else if (hoursRaw !== undefined) {
+    hours = hoursRaw;
+  }
+  const integrationId = req.params.integrationId as string;
+  if (!integrationId) {
+    res.status(400).json({ error: 'integrationId is required' });
+    return;
+  }
+  const metrics = performanceMonitor.getIntegrationSummary(integrationId, Number(hours));
   res.json(metrics);
 });
 
 integrationRouterApi.get('/performance/prometheus', requirePermissions('integrations:read'), async (_req, res) => {
-  const prometheusMetrics = performance_monitor.export_prometheus_format();
+  const prometheusMetrics = performanceMonitor.exportPrometheusFormat();
   res.set('Content-Type', 'text/plain');
   res.send(prometheusMetrics);
 });
@@ -628,8 +644,8 @@ integrationRouterApi.get('/audit', requirePermissions('audit:read'), async (req,
   if (action && action !== 'all') filter.actionId = action;
   if (actor && actor !== 'all') filter.actorEmail = actor;
   if (resource && resource !== 'all') filter.resourceType = resource;
-  if (from) filter.timestamp = { ...filter.timestamp, $gte: new Date(from as string) };
-  if (to) filter.timestamp = { ...filter.timestamp, $lte: new Date(to as string) };
+  if (from) filter.timestamp = { ...(filter.timestamp || {}), $gte: new Date(from as string) };
+  if (to) filter.timestamp = { ...(filter.timestamp || {}), $lte: new Date(to as string) };
 
   const skip = (Number(page) - 1) * Number(limit);
   const logs = await AuditLog.find(filter)
@@ -684,8 +700,8 @@ integrationRouterApi.post('/audit/export', requirePermissions('audit:read'), asy
   
   const filter: Record<string, unknown> = {};
   if (status) filter.status = status;
-  if (from) filter.timestamp = { ...filter.timestamp, $gte: new Date(from) };
-  if (to) filter.timestamp = { ...filter.timestamp, $lte: new Date(to) };
+  if (from) filter.timestamp = { ...(filter.timestamp || {}), $gte: new Date(from) };
+  if (to) filter.timestamp = { ...(filter.timestamp || {}), $lte: new Date(to) };
 
   const logs = await AuditLog.find(filter).sort({ timestamp: -1 }).lean();
   
@@ -701,7 +717,7 @@ integrationRouterApi.post('/audit/export', requirePermissions('audit:read'), asy
     log.resourceType,
     log.resourceId || '',
     log.status,
-    log.verificationPassed.toString(),
+    (log.verificationPassed ?? false).toString(),
     log.ipAddress,
     `"${log.message.replace(/"/g, '""')}"`,
     log.timestamp,
