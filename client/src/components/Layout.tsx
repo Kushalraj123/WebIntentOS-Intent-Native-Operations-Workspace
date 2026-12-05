@@ -7,10 +7,8 @@ import {
   Boxes,
   ChevronDown,
   CreditCard,
-  Cpu,
   Database,
   FileSpreadsheet,
-  Globe,
   HardDrive,
   History,
   LayoutDashboard,
@@ -18,20 +16,17 @@ import {
   LogOut,
   Menu,
   Moon,
-  Network,
   Package,
   Search,
   Server,
   Settings,
-  Shield,
   ShoppingCart,
   Sparkles,
   Sun,
   Terminal,
   UserCog,
   Users,
-  X,
-  Zap
+  X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
@@ -44,17 +39,6 @@ const NAV_GROUPS = [
       { to: '/app', label: 'AI Command', icon: Sparkles },
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { to: '/workflows', label: 'Workflows', icon: Activity },
-      { to: '/workflow-planner', label: 'Workflow Planner', icon: Zap },
-      { to: '/performance', label: 'Performance', icon: BarChart3 },
-      { to: '/error-recovery', label: 'Error Recovery', icon: Shield },
-    ]
-  },
-  {
-    title: 'Integrations & Automation',
-    items: [
-      { to: '/integrations', label: 'Integrations', icon: Globe },
-      { to: '/agents', label: 'Desktop Agents', icon: Cpu },
-      { to: '/app-discovery', label: 'App Discovery', icon: Network },
     ]
   },
   {
